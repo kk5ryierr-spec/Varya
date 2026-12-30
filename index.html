@@ -332,6 +332,16 @@
       activateBtn.textContent = 'СЕРТИФИКАТ АКТИВИРОВАН ✓';
       activateBtn.disabled = true;
       confettiBurst();
+      
+      if (realAudio) {
+      realAudio.src = encodeURI('пьяные - cupsize.mp3');
+      realAudio.currentTime = 0;
+      realAudio.play().then(() => {
+        trackName.textContent = 'пьяные - cupsize';
+        playBtn.textContent = '❚❚';
+        dots.classList.add('active');
+      }).catch(() => {});
+      }
     });
 
     const playBtn = document.getElementById('playBtn');
