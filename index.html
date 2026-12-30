@@ -3,700 +3,550 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BLACK DYE PASS — NYGIFT 2027</title>
+  <title>BLACK DYE PASS — Сертификат для Варечки</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Bebas Neue, Oswald & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;600;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;600;700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
   <style>
     :root {
-      --bg: #060608;
-      --card: #0c0c10;
-      --card-2: #121218;
-      --ink: #f4f4f6;
-      --muted: #9a9aa6;
-      --accent: #9600fa;
-      --crimson: #b81d48;
-      --silver: #d9dce6;
-      --border: rgba(255, 255, 255, 0.14);
+      --bg-deep: #0a0a0d;
+      --surface-dark: #111117;
+      --neon-purple: #9600fa;
+      --crimson-silver: #be123c;
+      --ink-primary: #f3f3f7;
+      --ink-muted: #9292a3;
     }
 
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
-      min-height: 100%;
-      background:
-        radial-gradient(circle at 18% 15%, rgba(150, 0, 250, 0.22), transparent 42%),
-        radial-gradient(circle at 82% 85%, rgba(184, 29, 72, 0.18), transparent 45%),
-        var(--bg);
-      color: var(--ink);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg-deep);
+      color: var(--ink-primary);
       font-family: 'JetBrains Mono', monospace;
       overflow-x: hidden;
     }
 
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0.08;
-      background-image: radial-gradient(rgba(255, 255, 255, 0.7) 0.6px, transparent 0.6px);
-      background-size: 3px 3px;
-      z-index: 1;
-    }
-
-    .app {
-      position: relative;
-      z-index: 2;
-      min-height: 100vh;
+    body {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 18px;
-      padding: 24px 14px 36px;
+      padding: 1.5rem 1rem 2.5rem;
+      position: relative;
     }
 
-    .topbar {
+    .font-bebas { font-family: 'Bebas Neue', 'Oswald', sans-serif; }
+    .font-oswald { font-family: 'Oswald', sans-serif; }
+    .font-mono-jb { font-family: 'JetBrains Mono', monospace; }
+
+    /* Ambient Neon-Purple & Crimson-Silver Glow Blobs */
+    .ambient-blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(110px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.45;
+    }
+    .blob-purple {
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(150, 0, 250, 0.55) 0%, transparent 70%);
+      top: -100px;
+      left: -80px;
+    }
+    .blob-crimson {
+      width: 380px;
+      height: 380px;
+      background: radial-gradient(circle, rgba(190, 18, 60, 0.42) 0%, rgba(203, 213, 225, 0.16) 45%, transparent 72%);
+      bottom: -90px;
+      right: -70px;
+    }
+
+    /* Fine Film Grain Texture Overlay */
+    .film-grain {
+      position: fixed;
+      inset: -40%;
+      width: 180%;
+      height: 180%;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.06;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      animation: grainMove 7s steps(8) infinite;
+    }
+    @keyframes grainMove {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-2%, 1%); }
+      50% { transform: translate(1%, -2%); }
+      75% { transform: translate(-1%, -1%); }
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
       width: 100%;
-      max-width: 540px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--muted);
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
     }
 
-    .pill {
-      padding: 5px 10px;
-      border: 1px solid var(--border);
-      background: rgba(15, 15, 22, 0.85);
-      border-radius: 999px;
-      color: var(--silver);
-    }
-
-    .stage {
+    /* 3D Scene with Strict Wrapper Separation */
+    .card-scene {
+      perspective: 1500px;
+      -webkit-perspective: 1500px;
       width: 100%;
-      max-width: 540px;
-      perspective: 1400px;
+      max-width: 590px;
+      position: relative;
+      z-index: 10;
     }
 
+    /* Outer wrapper: ONLY handles 3D tilt parallax */
     .card-tilt-wrap {
       width: 100%;
-      transition: transform 0.18s ease-out;
       transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.14s ease-out;
+      will-change: transform;
     }
 
+    /* Inner wrapper: ONLY handles smooth 180deg Y-axis flip */
     .card-inner {
       position: relative;
       width: 100%;
-      aspect-ratio: 1.6 / 1;
-      min-height: 270px;
+      height: 385px;
       transform-style: preserve-3d;
-      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.78s cubic-bezier(0.32, 0.14, 0.16, 1);
       cursor: pointer;
+    }
+
+    @media (max-width: 560px) {
+      .card-inner {
+        height: 445px;
+      }
     }
 
     .card-inner.is-flipped {
       transform: rotateY(180deg);
+      -webkit-transform: rotateY(180deg);
     }
 
+    /* Card Faces */
     .card-face {
       position: absolute;
       inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
-      border-radius: 18px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background:
-        repeating-linear-gradient(
-          -45deg,
-          rgba(255, 255, 255, 0.025) 0px,
-          rgba(255, 255, 255, 0.025) 2px,
-          transparent 2px,
-          transparent 9px
-        ),
-        linear-gradient(145deg, #121219 0%, #09090d 55%, #140b1d 100%);
-      box-shadow:
-        0 24px 60px rgba(0, 0, 0, 0.75),
-        0 0 0 1px rgba(150, 0, 250, 0.18) inset,
-        0 0 38px rgba(150, 0, 250, 0.16);
-      padding: 20px 22px;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      overflow: hidden;
+      padding: 1.5rem 1.7rem;
+      box-shadow:
+        0 28px 68px rgba(0, 0, 0, 0.88),
+        0 0 0 1px rgba(150, 0, 250, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    @media (max-width: 560px) {
+      .card-face {
+        padding: 1.2rem 1.2rem;
+      }
+    }
+
+    .card-front {
+      transform: rotateY(0deg);
+      -webkit-transform: rotateY(0deg);
+      background:
+        radial-gradient(circle at 85% 15%, rgba(150, 0, 250, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 12% 88%, rgba(190, 18, 60, 0.14) 0%, transparent 45%),
+        linear-gradient(145deg, #161620 0%, #0d0d13 55%, #120e1a 100%);
     }
 
     .card-back {
       transform: rotateY(180deg);
+      -webkit-transform: rotateY(180deg);
       background:
-        radial-gradient(circle at 85% 15%, rgba(150, 0, 250, 0.2), transparent 45%),
-        linear-gradient(160deg, #0c0c12 0%, #07070a 100%);
+        radial-gradient(circle at 15% 18%, rgba(190, 18, 60, 0.15) 0%, transparent 46%),
+        radial-gradient(circle at 85% 85%, rgba(150, 0, 250, 0.16) 0%, transparent 48%),
+        linear-gradient(155deg, #14101d 0%, #0b0b10 55%, #150e17 100%);
     }
 
-    .glare {
+    /* Specular Glare Overlay */
+    .card-glare {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgba(255, 255, 255, 0.18), transparent 48%);
-      mix-blend-mode: screen;
-      opacity: 0.75;
+      z-index: 3;
+      background: radial-gradient(
+        circle at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 255, 255, 0.15) 0%,
+        rgba(150, 0, 250, 0.09) 24%,
+        rgba(190, 18, 60, 0.06) 42%,
+        transparent 65%
+      );
+      opacity: 0;
+      transition: opacity 0.24s ease;
+    }
+    .card-tilt-wrap:hover .card-glare {
+      opacity: 1;
     }
 
-    .cross {
-      position: absolute;
-      font-size: 13px;
-      color: rgba(255, 255, 255, 0.35);
-      pointer-events: none;
-    }
-    .cross.tl { top: 8px; left: 10px; }
-    .cross.tr { top: 8px; right: 10px; }
-    .cross.bl { bottom: 8px; left: 10px; }
-    .cross.br { bottom: 8px; right: 10px; }
-
-    .face-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 10px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-    }
-
-    .badge {
-      padding: 4px 9px;
-      border-radius: 6px;
-      border: 1px solid rgba(150, 0, 250, 0.55);
-      background: rgba(150, 0, 250, 0.16);
-      color: #f0dcff;
-      font-weight: 700;
-    }
-
-    .status-tag {
-      padding: 4px 9px;
-      border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--silver);
-    }
-
-    .status-tag.active {
-      border-color: rgba(74, 222, 128, 0.65);
-      background: rgba(74, 222, 128, 0.16);
-      color: #bbf7d0;
-    }
-
-    .hero-title {
-      font-family: 'Bebas Neue', 'Oswald', sans-serif;
-      font-size: clamp(42px, 8.5vw, 66px);
-      line-height: 0.94;
-      letter-spacing: 0.06em;
-      background: linear-gradient(180deg, #ffffff 10%, #b8bcc8 65%, #757888 100%);
+    /* Metallic Neon-Silver Title */
+    .title-glow {
+      background: linear-gradient(180deg, #ffffff 0%, #e4e4ef 52%, #a8a8be 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      text-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      background-clip: text;
+      filter: drop-shadow(0 0 22px rgba(150, 0, 250, 0.32));
     }
 
-    .sub-quote {
-      margin-top: 6px;
-      font-size: 11px;
-      color: #c8c8d4;
-      letter-spacing: 0.05em;
+    /* Glitch Animation on Activation */
+    @keyframes glitchBurst {
+      0% { transform: translate(0, 0); filter: brightness(1); }
+      15% { transform: translate(-5px, 2px); filter: brightness(1.7) contrast(1.3); }
+      30% { transform: translate(5px, -2px); filter: hue-rotate(45deg) brightness(1.4); }
+      45% { transform: translate(-3px, -2px); filter: brightness(1.85); }
+      60% { transform: translate(4px, 2px); filter: hue-rotate(-30deg) brightness(1.35); }
+      80% { transform: translate(-2px, 1px); filter: brightness(1.4); }
+      100% { transform: translate(0, 0); filter: brightness(1); }
+    }
+    .glitch-active {
+      animation: glitchBurst 0.56s ease;
     }
 
-    .face-bottom {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .recipient-label {
-      font-size: 9px;
-      letter-spacing: 0.18em;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-
-    .recipient-name {
-      font-family: 'Oswald', sans-serif;
-      font-size: 22px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #fff;
-    }
-
-    .serial {
-      text-align: right;
-      font-size: 10px;
-      color: var(--muted);
-      letter-spacing: 0.12em;
-    }
-
-    .barcode {
-      margin-top: 4px;
-      width: 116px;
-      height: 22px;
-      background: repeating-linear-gradient(
-        90deg,
-        #f4f4f6 0 2px,
-        transparent 2px 4px,
-        #f4f4f6 4px 5px,
-        transparent 5px 9px,
-        #f4f4f6 9px 12px,
-        transparent 12px 14px
-      );
-      opacity: 0.85;
-    }
-
-    .rules {
-      list-style: none;
-      display: grid;
-      gap: 6px;
-      font-size: 11px;
-      line-height: 1.4;
-      color: #d6d6e2;
-    }
-
-    .rules li::before {
-      content: "▪ ";
-      color: var(--accent);
-    }
-
-    .back-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      padding-top: 10px;
-      font-size: 11px;
-    }
-
-    .stamp {
-      padding: 5px 10px;
-      border: 1px dashed rgba(184, 29, 72, 0.8);
-      color: #ff9ab8;
-      border-radius: 999px;
-      font-size: 10px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      transform: rotate(-4deg);
-    }
-
-    .controls {
-      width: 100%;
-      max-width: 540px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    button {
-      flex: 1 1 160px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: #13131b;
-      color: #fff;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
-    }
-
-    button:hover:not(:disabled) {
-      border-color: rgba(150, 0, 250, 0.8);
-      background: #1b1326;
-      transform: translateY(-1px);
-    }
-
-    button:disabled {
-      opacity: 0.8;
-      cursor: default;
-      border-color: rgba(74, 222, 128, 0.55);
-      color: #bbf7d0;
-    }
-
-    .player {
-      width: 100%;
-      max-width: 540px;
-      padding: 14px 16px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      background: rgba(13, 13, 19, 0.92);
-      display: grid;
-      gap: 10px;
-    }
-
-    .player-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .play-btn {
-      flex: 0 0 42px;
-      width: 42px;
-      height: 42px;
-      padding: 0;
-      border-radius: 50%;
-      font-size: 14px;
-    }
-
-    .track-meta {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .track-title {
-      font-size: 12px;
-      font-weight: 700;
-      color: #fff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .track-sub {
-      font-size: 10px;
-      color: var(--muted);
-    }
-
-    .eq {
-      display: flex;
-      align-items: flex-end;
-      gap: 2px;
-      height: 18px;
-    }
-
-    .eq span {
+    /* Equalizer Bars */
+    .eq-bar {
       width: 3px;
-      height: 5px;
+      height: 4px;
       border-radius: 2px;
-      background: var(--accent);
-      transition: height 0.15s ease;
+      background: linear-gradient(to top, #9600fa, #e2e8f0);
+      transition: height 0.2s ease;
+    }
+    .is-playing .eq-bar:nth-child(1) { animation: eqBounce 0.65s infinite ease-in-out; }
+    .is-playing .eq-bar:nth-child(2) { animation: eqBounce 0.42s infinite ease-in-out 0.1s; }
+    .is-playing .eq-bar:nth-child(3) { animation: eqBounce 0.76s infinite ease-in-out 0.18s; }
+    .is-playing .eq-bar:nth-child(4) { animation: eqBounce 0.5s infinite ease-in-out 0.08s; }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 4px; }
+      50% { height: 18px; }
     }
 
-    .eq.playing span:nth-child(1) { height: 15px; }
-    .eq.playing span:nth-child(2) { height: 9px; }
-    .eq.playing span:nth-child(3) { height: 18px; }
-    .eq.playing span:nth-child(4) { height: 12px; }
-
-    .progress-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 10px;
-      color: var(--muted);
-    }
-
-    input[type="range"] {
-      flex: 1;
-      accent-color: var(--accent);
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
       cursor: pointer;
     }
-
-    .glitch {
-      animation: glitchShake 0.45s steps(2, end);
-    }
-
-    @keyframes glitchShake {
-      0% { transform: translate(0, 0) skewX(0deg); }
-      25% { transform: translate(-5px, 2px) skewX(-2deg); }
-      50% { transform: translate(5px, -2px) skewX(2deg); }
-      75% { transform: translate(-3px, -1px) skewX(-1deg); }
-      100% { transform: translate(0, 0) skewX(0deg); }
-    }
-
-    .confetti {
-      position: fixed;
-      top: -12px;
-      width: 8px;
-      height: 14px;
-      border-radius: 2px;
-      pointer-events: none;
-      z-index: 999;
-      animation: fall linear forwards;
-    }
-
-    @keyframes fall {
-      to {
-        transform: translateY(105vh) rotate(680deg);
-        opacity: 0;
-      }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #9600fa, #be123c, #e2e8f0);
+      border-radius: 999px;
+      transition: width 0.12s linear;
     }
   </style>
 </head>
 <body>
-  <main class="app">
-    <div class="topbar">
-      <span>NYGIFT 2027</span>
-      <span class="pill">100% BLACK / LIMITED EDITION</span>
-    </div>
+  <!-- Ambient Lighting & Film Grain -->
+  <div class="ambient-blob blob-purple"></div>
+  <div class="ambient-blob blob-crimson"></div>
+  <div class="film-grain"></div>
+  <canvas id="confetti-canvas"></canvas>
 
-    <div class="stage">
-      <div class="card-tilt-wrap" id="tiltWrap">
-        <div class="card-inner" id="cardInner" title="Нажми, чтобы перевернуть">
-          <section class="card-face card-front">
-            <div class="glare" id="glare"></div>
-            <span class="cross tl">+</span><span class="cross tr">+</span>
-            <span class="cross bl">+</span><span class="cross br">+</span>
+  <!-- Main 3D Card Scene -->
+  <main class="card-scene">
+    <div class="card-tilt-wrap" id="tiltWrap">
+      <div class="card-inner" id="cardInner" title="Нажми на карту, чтобы перевернуть">
 
-            <div class="face-top">
-              <span class="badge">100% BLACK / LIMITED EDITION</span>
-              <span class="status-tag" id="statusFront">НЕ АКТИВИРОВАН</span>
-            </div>
+        <!-- ==================== FRONT FACE ==================== -->
+        <section class="card-face card-front">
+          <div class="card-glare"></div>
 
-            <div>
-              <h1 class="hero-title">BLACK DYE PASS</h1>
-              <p class="sub-quote">вайб как в треках капсайза · андерграунд дроп</p>
-            </div>
+          <!-- Top Badges -->
+          <div class="relative z-10 flex items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+            <span class="font-mono-jb px-2.5 py-1 rounded-md text-[9px] sm:text-[10px] font-bold tracking-[0.14em] uppercase border border-[#9600fa]/60 bg-[#9600fa]/15 text-[#e9d5ff]">
+              100% BLACK / LIMITED DROP
+            </span>
+            <span class="font-mono-jb text-[10px] sm:text-[11px] font-semibold tracking-[0.18em] text-[#cbd5e1]">
+              NYGIFT 2026
+            </span>
+          </div>
 
-            <div class="face-bottom">
+          <!-- Center Main Content -->
+          <div class="relative z-10 my-auto py-2">
+            <h1 class="font-bebas title-glow text-[3.3rem] sm:text-[4.55rem] leading-[0.88] tracking-[0.04em]">
+              BLACK DYE PASS
+            </h1>
+
+            <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-b border-white/10 py-3">
               <div>
-                <div class="recipient-label">Владелец</div>
-                <div class="recipient-name">ВАРЕЧКА</div>
+                <div class="font-mono-jb text-[9px] tracking-[0.16em] uppercase text-[#9292a3]">
+                  ПОЛУЧАТЕЛЬ:
+                </div>
+                <div class="font-oswald text-2xl sm:text-[1.7rem] font-bold tracking-[0.08em] text-white leading-tight mt-0.5">
+                  ВАРЕЧКА
+                </div>
               </div>
-              <div class="serial">
-                <div>NYGIFT 2027</div>
-                <div class="barcode"></div>
+              <div>
+                <div class="font-mono-jb text-[9px] tracking-[0.16em] uppercase text-[#9292a3]">
+                  ПОДАРОК:
+                </div>
+                <div class="font-oswald text-sm sm:text-[15px] font-semibold tracking-[0.04em] text-[#f3f3f7] mt-1">
+                  1× ЧЁРНАЯ ФАРБА <span class="text-[#c084fc]">(full access)</span>
+                </div>
               </div>
             </div>
-          </section>
 
-          <section class="card-face card-back">
-            <span class="cross tl">+</span><span class="cross tr">+</span>
-            <span class="cross bl">+</span><span class="cross br">+</span>
+            <p class="font-mono-jb text-[11px] sm:text-xs italic text-[#b5b5c6] mt-3 leading-relaxed">
+              «когда хочется перекрасить всё в чёрный, как в треках капсайза»
+            </p>
+          </div>
 
-            <div class="face-top">
-              <span class="badge">RULES // 01-03</span>
-              <span class="status-tag" id="statusBack">НЕ АКТИВИРОВАН</span>
+          <!-- Bottom Status Row -->
+          <div class="relative z-10 flex items-center justify-between gap-2 pt-1">
+            <span class="font-mono-jb text-[9px] sm:text-[10px] tracking-[0.16em] text-[#9292a3]">
+              № 001 / 001 // LIMITED EDITION
+            </span>
+            <span
+              id="statusFront"
+              class="font-mono-jb px-3 py-1.5 rounded-full text-[9px] sm:text-[10px] font-bold tracking-[0.12em] uppercase border border-[#9600fa]/60 bg-[#9600fa]/20 text-[#f3e8ff] shadow-[0_0_16px_rgba(150,0,250,0.3)]"
+            >
+              VALID / READY TO USE
+            </span>
+          </div>
+        </section>
+
+        <!-- ==================== BACK FACE ==================== -->
+        <section class="card-face card-back">
+          <div class="card-glare"></div>
+
+          <div class="relative z-10 flex items-center justify-between border-b border-white/12 pb-2.5">
+            <h2 class="font-oswald text-sm sm:text-base font-bold tracking-[0.18em] uppercase text-white">
+              ПРАВИЛА ИСПОЛЬЗОВАНИЯ
+            </h2>
+            <span class="font-mono-jb text-[10px] tracking-[0.16em] text-[#c084fc] font-semibold">
+              NYGIFT 2027
+            </span>
+          </div>
+
+          <ul class="relative z-10 my-auto space-y-2.5 text-xs sm:text-[13px] text-[#e4e4ef] leading-relaxed py-2 list-none pl-0">
+            <li class="flex items-start gap-2.5">
+              <span class="text-[#a855f7] font-bold">✦</span>
+              <span>Активируется в любой момент — просто скажи <span class="text-white font-semibold">«хочу чёрный»</span></span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-[#a855f7] font-bold">✦</span>
+              <span>Без срока годности — действует, пока существует чёрный цвет</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-[#a855f7] font-bold">✦</span>
+              <span>Возврату и обмену не подлежит</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-[#a855f7] font-bold">✦</span>
+              <span><span class="text-white font-semibold">+100 к стилю</span> гарантировано автоматически</span>
+            </li>
+          </ul>
+
+          <div class="relative z-10 flex items-center justify-between gap-2 border-t border-white/12 pt-2.5">
+            <div>
+              <div class="font-mono-jb text-[9px] tracking-[0.14em] uppercase text-[#9292a3]">
+                ПОДПИСЬ:
+              </div>
+              <div class="font-oswald text-sm font-semibold tracking-[0.06em] text-white mt-0.5">
+                твой Костя // NYGIFT 2027
+              </div>
             </div>
+            <span
+              id="statusBack"
+              class="font-mono-jb px-3 py-1.5 rounded-full text-[9px] sm:text-[10px] font-bold tracking-[0.1em] uppercase border border-[#9600fa]/60 bg-[#9600fa]/20 text-[#f3e8ff] shrink-0"
+            >
+              VALID / READY TO USE
+            </span>
+          </div>
+        </section>
 
-            <ul class="rules">
-              <li>Действует на один полноценный чёрный апгрейд образа без лишних вопросов.</li>
-              <li>Активируется в любой момент, когда захочется тотал-блэка и ночного вайба.</li>
-              <li>Не сгорает, не передаётся третьим лицам и остаётся в архиве NYGIFT 2027.</li>
-            </ul>
-
-            <div class="back-footer">
-              <span>твой Костя // NYGIFT 2027</span>
-              <span class="stamp">VERIFIED DROP</span>
-            </div>
-          </section>
-        </div>
       </div>
     </div>
 
-    <div class="controls">
-      <button type="button" id="flipBtn">Перевернуть карточку</button>
-      <button type="button" id="activateBtn">Активировать сертификат</button>
+    <!-- Action Buttons -->
+    <div class="mt-6 flex flex-col sm:flex-row gap-3 w-full">
+      <button
+        id="flipBtn"
+        type="button"
+        class="sm:w-auto px-6 py-3.5 rounded-xl font-mono-jb font-bold text-xs tracking-[0.14em] uppercase bg-[#161620] hover:bg-[#222230] text-[#f3f3f7] border border-white/15 transition-all cursor-pointer active:scale-[0.98]"
+      >
+        ПЕРЕВЕРНУТЬ КАРТУ
+      </button>
+
+      <button
+        id="activateBtn"
+        type="button"
+        class="flex-1 px-6 py-3.5 rounded-xl font-mono-jb font-bold text-xs tracking-[0.14em] uppercase bg-gradient-to-r from-[#9600fa] via-[#a855f7] to-[#be123c] hover:brightness-110 text-white border border-white/20 shadow-[0_0_26px_rgba(150,0,250,0.42)] transition-all cursor-pointer active:scale-[0.98]"
+      >
+        АКТИВИРОВАТЬ СЕРТИФИКАТ
+      </button>
     </div>
 
-    <div class="player">
-      <div class="player-row">
-        <button type="button" class="play-btn" id="playBtn" aria-label="Play/Pause">▶</button>
-        <div class="track-meta">
-          <div class="track-title">пьяные - cupsize</div>
-          <div class="track-sub" id="audioMode">встроенный lo-fi / гранж бит</div>
+    <!-- Minimalist Built-in Audio Player -->
+    <div
+      id="playerBar"
+      class="mt-5 w-full rounded-2xl border border-white/14 bg-[#111117]/90 backdrop-blur-md p-3.5 shadow-2xl"
+    >
+      <div class="flex items-center gap-3">
+        <button
+          id="playBtn"
+          type="button"
+          aria-label="Воспроизвести или поставить на паузу"
+          class="w-10 h-10 shrink-0 rounded-xl bg-white hover:bg-[#e2e8f0] text-[#0a0a0d] font-bold flex items-center justify-center text-sm transition-colors cursor-pointer"
+        >
+          ▶
+        </button>
+
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span id="trackName" class="font-mono-jb text-[11px] font-semibold text-[#f3f3f7] truncate">
+              cupsize
+            </span>
+            <div class="flex items-end gap-[3px] h-4 shrink-0" aria-hidden="true">
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+            </div>
+          </div>
+
+          <div class="progress-track" id="progressTrack" title="Перемотать трек">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
         </div>
-        <div class="eq" id="eq">
-          <span></span><span></span><span></span><span></span>
-        </div>
-      </div>
-      <div class="progress-wrap">
-        <span id="curTime">0:00</span>
-        <input type="range" id="seekBar" min="0" max="100" value="0" step="0.1" />
-        <span id="durTime">0:30</span>
+
+        <label
+          for="audioInput"
+          class="shrink-0 px-3 py-2 rounded-xl border border-white/15 bg-[#191924] hover:bg-[#262636] font-mono-jb text-[10px] font-semibold tracking-[0.1em] uppercase text-[#e4e4ef] cursor-pointer transition-colors"
+        >
+          ЗАГРУЗИТЬ ТРЕК
+        </label>
+        <input id="audioInput" type="file" accept="audio/*" class="hidden" />
       </div>
     </div>
   </main>
 
   <script>
-    const cardInner = document.getElementById('cardInner');
-    const tiltWrap = document.getElementById('tiltWrap');
-    const glare = document.getElementById('glare');
-    const flipBtn = document.getElementById('flipBtn');
-    const activateBtn = document.getElementById('activateBtn');
-    const statusFront = document.getElementById('statusFront');
-    const statusBack = document.getElementById('statusBack');
+    (function () {
+      const tiltWrap = document.getElementById('tiltWrap');
+      const cardInner = document.getElementById('cardInner');
+      const flipBtn = document.getElementById('flipBtn');
+      const activateBtn = document.getElementById('activateBtn');
+      const statusFront = document.getElementById('statusFront');
+      const statusBack = document.getElementById('statusBack');
 
-    let isFlipped = false;
-    let isActivated = false;
+      const playerBar = document.getElementById('playerBar');
+      const playBtn = document.getElementById('playBtn');
+      const trackName = document.getElementById('trackName');
+      const progressTrack = document.getElementById('progressTrack');
+      const progressFill = document.getElementById('progressFill');
+      const audioInput = document.getElementById('audioInput');
 
-    function toggleFlip() {
-      isFlipped = !isFlipped;
-      cardInner.classList.toggle('is-flipped', isFlipped);
-    }
+      let isFlipped = false;
+      let isActivated = false;
 
-    cardInner.addEventListener('click', toggleFlip);
-    flipBtn.addEventListener('click', toggleFlip);
+      // 1. 3D Mouse Tilt + Specular Glare (outer wrapper ONLY)
+      const isTouch = window.matchMedia('(pointer: coarse)').matches;
+      if (!isTouch) {
+        tiltWrap.addEventListener('mousemove', function (e) {
+          const rect = tiltWrap.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const cx = rect.width / 2;
+          const cy = rect.height / 2;
 
-    tiltWrap.addEventListener('pointermove', (e) => {
-      const rect = tiltWrap.getBoundingClientRect();
-      const px = (e.clientX - rect.left) / rect.width;
-      const py = (e.clientY - rect.top) / rect.height;
-      const rx = (0.5 - py) * 14;
-      const ry = (px - 0.5) * 16;
-      tiltWrap.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
-      glare.style.setProperty('--gx', `${(px * 100).toFixed(1)}%`);
-      glare.style.setProperty('--gy', `${(py * 100).toFixed(1)}%`);
-    });
+          const rotX = ((y - cy) / cy) * -9;
+          const rotY = ((x - cx) / cx) * 9;
 
-    tiltWrap.addEventListener('pointerleave', () => {
-      tiltWrap.style.transform = 'rotateX(0deg) rotateY(0deg)';
-    });
+          tiltWrap.style.transform =
+            'rotateX(' + rotX.toFixed(2) + 'deg) rotateY(' + rotY.toFixed(2) + 'deg)';
+          tiltWrap.style.setProperty('--mx', ((x / rect.width) * 100).toFixed(1) + '%');
+          tiltWrap.style.setProperty('--my', ((y / rect.height) * 100).toFixed(1) + '%');
+        });
 
-    function spawnConfetti() {
-      const colors = ['#9600fa', '#b81d48', '#ffffff', '#c084fc', '#6b7280'];
-      for (let i = 0; i < 42; i++) {
-        const piece = document.createElement('div');
-        piece.className = 'confetti';
-        piece.style.left = `${Math.random() * 100}vw`;
-        piece.style.background = colors[i % colors.length];
-        piece.style.animationDuration = `${1.4 + Math.random() * 1.4}s`;
-        piece.style.animationDelay = `${Math.random() * 0.25}s`;
-        document.body.appendChild(piece);
-        setTimeout(() => piece.remove(), 3100);
+        tiltWrap.addEventListener('mouseleave', function () {
+          tiltWrap.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        });
       }
-    }
 
-    activateBtn.addEventListener('click', () => {
-      if (isActivated) return;
-      isActivated = true;
-      tiltWrap.classList.remove('glitch');
-      void tiltWrap.offsetWidth;
-      tiltWrap.classList.add('glitch');
+      // 2. Smooth 180-degree Y-axis Flip (inner wrapper ONLY)
+      function toggleFlip() {
+        isFlipped = !isFlipped;
+        cardInner.classList.toggle('is-flipped', isFlipped);
+      }
 
-      statusFront.textContent = 'АКТИВИРОВАН ✓';
-      statusBack.textContent = 'АКТИВИРОВАН ✓';
-      statusFront.classList.add('active');
-      statusBack.classList.add('active');
+      flipBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        toggleFlip();
+      });
 
-      activateBtn.textContent = 'УЖЕ АКТИВИРОВАН ✓';
-      activateBtn.disabled = true;
-      spawnConfetti();
-    });
+      cardInner.addEventListener('click', function (e) {
+        if (e.target.closest('button, label, input')) return;
+        toggleFlip();
+      });
 
-    // Web Audio API lo-fi / grunge loop fallback (works inside Google Sites embed)
-    const playBtn = document.getElementById('playBtn');
-    const eq = document.getElementById('eq');
-    const seekBar = document.getElementById('seekBar');
-    const curTime = document.getElementById('curTime');
-    const durTime = document.getElementById('durTime');
+      // 3. Purple / Silver Confetti Burst
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      let rafId = null;
 
-    let audioCtx = null;
-    let isPlaying = false;
-    let loopTimer = null;
-    let uiTimer = null;
-    let step = 0;
-    let elapsed = 0;
-    const totalLoop = 30;
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
 
-    function fmt(sec) {
-      const s = Math.max(0, Math.floor(sec));
-      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-    }
+      function launchConfetti() {
+        const colors = ['#9600fa', '#c084fc', '#e2e8f0', '#94a3b8', '#be123c', '#ffffff'];
+        particles = [];
 
-    function playKick(time) {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(125, time);
-      osc.frequency.exponentialRampToValueAtTime(42, time + 0.14);
-      gain.gain.setValueAtTime(0.45, time);
-      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.18);
-      osc.connect(gain).connect(audioCtx.destination);
-      osc.start(time);
-      osc.stop(time + 0.19);
-    }
+        for (let i = 0; i < 110; i++) {
+          particles.push({
+            x: canvas.width / 2 + (Math.random() - 0.5) * 160,
+            y: canvas.height / 2,
+            w: Math.random() * 8 + 4,
+            h: Math.random() * 5 + 3,
+            vx: (Math.random() - 0.5) * 15,
+            vy: Math.random() * -15 - 4,
+            rot: Math.random() * 360,
+            vRot: (Math.random() - 0.5) * 14,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            alpha: 1
+          });
+        }
 
-    function playSnare(time) {
-      const bufferSize = audioCtx.sampleRate * 0.11;
-      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-      const noise = audioCtx.createBufferSource();
-      noise.buffer = buffer;
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = 'highpass';
-      filter.frequency.value = 1200;
-      const gain = audioCtx.createGain();
-      gain.gain.setValueAtTime(0.14, time);
-      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.11);
-      noise.connect(filter).connect(gain).connect(audioCtx.destination);
-      noise.start(time);
-    }
+        if (rafId) cancelAnimationFrame(rafId);
 
-    function playPad(freq, time) {
-      const osc = audioCtx.createOscillator();
-      const filter = audioCtx.createBiquadFilter();
-      const gain = audioCtx.createGain();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(freq, time);
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(620, time);
-      gain.gain.setValueAtTime(0.001, time);
-      gain.gain.linearRampToValueAtTime(0.06, time + 0.06);
-      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.85);
-      osc.connect(filter).connect(gain).connect(audioCtx.destination);
-      osc.start(time);
-      osc.stop(time + 0.88);
-    }
+        function animate() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let alive = 0;
 
-    function startBeat() {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!audioCtx) audioCtx = new Ctx();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-
-      const chords = [110, 98, 87.31, 98];
-      loopTimer = setInterval(() => {
-        const now = audioCtx.currentTime;
-        const barStep = step % 8;
-        if (barStep === 0 || barStep === 5) playKick(now);
-        if (barStep === 2 || barStep === 6) playSnare(now);
-        if (barStep === 0) playPad(chords[Math.floor(step / 8) % chords.length], now);
-        step++;
-      }, 240);
-
-      uiTimer = setInterval(() => {
-        elapsed = (elapsed + 0.25) % totalLoop;
-        seekBar.value = (elapsed / totalLoop) * 100;
-        curTime.textContent = fmt(elapsed);
-      }, 250);
-    }
-
-    function stopBeat() {
-      clearInterval(loopTimer);
-      clearInterval(uiTimer);
-    }
-
-    playBtn.addEventListener('click', () => {
-      isPlaying = !isPlaying;
-      playBtn.textContent = isPlaying ? '❚❚' : '▶';
-      eq.classList.toggle('playing', isPlaying);
-      if (isPlaying) startBeat();
-      else stopBeat();
-    });
-
-    seekBar.addEventListener('input', () => {
-      elapsed = (Number(seekBar.value) / 100) * totalLoop;
-      curTime.textContent = fmt(elapsed);
-    });
-
-    durTime.textContent = fmt(totalLoop);
-  </script>
-</body>
-</html>
+          for (let i = 0; i < particles.length; i++) {
+            const p =
