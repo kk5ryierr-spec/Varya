@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLACK DYE PASS — NYGIFT 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;600;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #060608;
+      --card: #0c0c10;
+      --card-2: #121218;
+      --ink: #f4f4f6;
+      --muted: #9a9aa6;
+      --accent: #9600fa;
+      --crimson: #b81d48;
+      --silver: #d9dce6;
+      --border: rgba(255, 255, 255, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(150, 0, 250, 0.22), transparent 42%),
+        radial-gradient(circle at 82% 85%, rgba(184, 29, 72, 0.18), transparent 45%),
+        var(--bg);
+      color: var(--ink);
+      font-family: 'JetBrains Mono', monospace;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.08;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.7) 0.6px, transparent 0.6px);
+      background-size: 3px 3px;
+      z-index: 1;
+    }
+
+    .app {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 24px 14px 36px;
+    }
+
+    .topbar {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .pill {
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      background: rgba(15, 15, 22, 0.85);
+      border-radius: 999px;
+      color: var(--silver);
+    }
+
+    .stage {
+      width: 100%;
+      max-width: 540px;
+      perspective: 1400px;
+    }
+
+    .card-tilt-wrap {
+      width: 100%;
+      transition: transform 0.18s ease-out;
+      transform-style: preserve-3d;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1.6 / 1;
+      min-height: 270px;
+      transform-style: preserve-3d;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.025) 0px,
+          rgba(255, 255, 255, 0.025) 2px,
+          transparent 2px,
+          transparent 9px
+        ),
+        linear-gradient(145deg, #121219 0%, #09090d 55%, #140b1d 100%);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.75),
+        0 0 0 1px rgba(150, 0, 250, 0.18) inset,
+        0 0 38px rgba(150, 0, 250, 0.16);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      background:
+        radial-gradient(circle at 85% 15%, rgba(150, 0, 250, 0.2), transparent 45%),
+        linear-gradient(160deg, #0c0c12 0%, #07070a 100%);
+    }
+
+    .glare {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgba(255, 255, 255, 0.18), transparent 48%);
+      mix-blend-mode: screen;
+      opacity: 0.75;
+    }
+
+    .cross {
+      position: absolute;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.35);
+      pointer-events: none;
+    }
+    .cross.tl { top: 8px; left: 10px; }
+    .cross.tr { top: 8px; right: 10px; }
+    .cross.bl { bottom: 8px; left: 10px; }
+    .cross.br { bottom: 8px; right: 10px; }
+
+    .face-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .badge {
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid rgba(150, 0, 250, 0.55);
+      background: rgba(150, 0, 250, 0.16);
+      color: #f0dcff;
+      font-weight: 700;
+    }
+
+    .status-tag {
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--silver);
+    }
+
+    .status-tag.active {
+      border-color: rgba(74, 222, 128, 0.65);
+      background: rgba(74, 222, 128, 0.16);
+      color: #bbf7d0;
+    }
+
+    .hero-title {
+      font-family: 'Bebas Neue', 'Oswald', sans-serif;
+      font-size: clamp(42px, 8.5vw, 66px);
+      line-height: 0.94;
+      letter-spacing: 0.06em;
+      background: linear-gradient(180deg, #ffffff 10%, #b8bcc8 65%, #757888 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .sub-quote {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #c8c8d4;
+      letter-spacing: 0.05em;
+    }
+
+    .face-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .recipient-label {
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .recipient-name {
+      font-family: 'Oswald', sans-serif;
+      font-size: 22px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    .serial {
+      text-align: right;
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+    }
+
+    .barcode {
+      margin-top: 4px;
+      width: 116px;
+      height: 22px;
+      background: repeating-linear-gradient(
+        90deg,
+        #f4f4f6 0 2px,
+        transparent 2px 4px,
+        #f4f4f6 4px 5px,
+        transparent 5px 9px,
+        #f4f4f6 9px 12px,
+        transparent 12px 14px
+      );
+      opacity: 0.85;
+    }
+
+    .rules {
+      list-style: none;
+      display: grid;
+      gap: 6px;
+      font-size: 11px;
+      line-height: 1.4;
+      color: #d6d6e2;
+    }
+
+    .rules li::before {
+      content: "▪ ";
+      color: var(--accent);
+    }
+
+    .back-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding-top: 10px;
+      font-size: 11px;
+    }
+
+    .stamp {
+      padding: 5px 10px;
+      border: 1px dashed rgba(184, 29, 72, 0.8);
+      color: #ff9ab8;
+      border-radius: 999px;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transform: rotate(-4deg);
+    }
+
+    .controls {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      flex: 1 1 160px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: #13131b;
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: rgba(150, 0, 250, 0.8);
+      background: #1b1326;
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.8;
+      cursor: default;
+      border-color: rgba(74, 222, 128, 0.55);
+      color: #bbf7d0;
+    }
+
+    .player {
+      width: 100%;
+      max-width: 540px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: rgba(13, 13, 19, 0.92);
+      display: grid;
+      gap: 10px;
+    }
+
+    .player-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .play-btn {
+      flex: 0 0 42px;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border-radius: 50%;
+      font-size: 14px;
+    }
+
+    .track-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .track-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-sub {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .eq {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 18px;
+    }
+
+    .eq span {
+      width: 3px;
+      height: 5px;
+      border-radius: 2px;
+      background: var(--accent);
+      transition: height 0.15s ease;
+    }
+
+    .eq.playing span:nth-child(1) { height: 15px; }
+    .eq.playing span:nth-child(2) { height: 9px; }
+    .eq.playing span:nth-child(3) { height: 18px; }
+    .eq.playing span:nth-child(4) { height: 12px; }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .glitch {
+      animation: glitchShake 0.45s steps(2, end);
+    }
+
+    @keyframes glitchShake {
+      0% { transform: translate(0, 0) skewX(0deg); }
+      25% { transform: translate(-5px, 2px) skewX(-2deg); }
+      50% { transform: translate(5px, -2px) skewX(2deg); }
+      75% { transform: translate(-3px, -1px) skewX(-1deg); }
+      100% { transform: translate(0, 0) skewX(0deg); }
+    }
+
+    .confetti {
+      position: fixed;
+      top: -12px;
+      width: 8px;
+      height: 14px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 999;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) rotate(680deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="topbar">
+      <span>NYGIFT 2027</span>
+      <span class="pill">100% BLACK / LIMITED EDITION</span>
+    </div>
+
+    <div class="stage">
+      <div class="card-tilt-wrap" id="tiltWrap">
+        <div class="card-inner" id="cardInner" title="Нажми, чтобы перевернуть">
+          <section class="card-face card-front">
+            <div class="glare" id="glare"></div>
+            <span class="cross tl">+</span><span class="cross tr">+</span>
+            <span class="cross bl">+</span><span class="cross br">+</span>
+
+            <div class="face-top">
+              <span class="badge">100% BLACK / LIMITED EDITION</span>
+              <span class="status-tag" id="statusFront">НЕ АКТИВИРОВАН</span>
+            </div>
+
+            <div>
+              <h1 class="hero-title">BLACK DYE PASS</h1>
+              <p class="sub-quote">вайб как в треках капсайза · андерграунд дроп</p>
+            </div>
+
+            <div class="face-bottom">
+              <div>
+                <div class="recipient-label">Владелец</div>
+                <div class="recipient-name">ВАРЕЧКА</div>
+              </div>
+              <div class="serial">
+                <div>NYGIFT 2027</div>
+                <div class="barcode"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card-face card-back">
+            <span class="cross tl">+</span><span class="cross tr">+</span>
+            <span class="cross bl">+</span><span class="cross br">+</span>
+
+            <div class="face-top">
+              <span class="badge">RULES // 01-03</span>
+              <span class="status-tag" id="statusBack">НЕ АКТИВИРОВАН</span>
+            </div>
+
+            <ul class="rules">
+              <li>Действует на один полноценный чёрный апгрейд образа без лишних вопросов.</li>
+              <li>Активируется в любой момент, когда захочется тотал-блэка и ночного вайба.</li>
+              <li>Не сгорает, не передаётся третьим лицам и остаётся в архиве NYGIFT 2027.</li>
+            </ul>
+
+            <div class="back-footer">
+              <span>твой Костя // NYGIFT 2027</span>
+              <span class="stamp">VERIFIED DROP</span>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button type="button" id="flipBtn">Перевернуть карточку</button>
+      <button type="button" id="activateBtn">Активировать сертификат</button>
+    </div>
+
+    <div class="player">
+      <div class="player-row">
+        <button type="button" class="play-btn" id="playBtn" aria-label="Play/Pause">▶</button>
+        <div class="track-meta">
+          <div class="track-title">пьяные - cupsize</div>
+          <div class="track-sub" id="audioMode">встроенный lo-fi / гранж бит</div>
+        </div>
+        <div class="eq" id="eq">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <span id="curTime">0:00</span>
+        <input type="range" id="seekBar" min="0" max="100" value="0" step="0.1" />
+        <span id="durTime">0:30</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const cardInner = document.getElementById('cardInner');
+    const tiltWrap = document.getElementById('tiltWrap');
+    const glare = document.getElementById('glare');
+    const flipBtn = document.getElementById('flipBtn');
+    const activateBtn = document.getElementById('activateBtn');
+    const statusFront = document.getElementById('statusFront');
+    const statusBack = document.getElementById('statusBack');
+
+    let isFlipped = false;
+    let isActivated = false;
+
+    function toggleFlip() {
+      isFlipped = !isFlipped;
+      cardInner.classList.toggle('is-flipped', isFlipped);
+    }
+
+    cardInner.addEventListener('click', toggleFlip);
+    flipBtn.addEventListener('click', toggleFlip);
+
+    tiltWrap.addEventListener('pointermove', (e) => {
+      const rect = tiltWrap.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width;
+      const py = (e.clientY - rect.top) / rect.height;
+      const rx = (0.5 - py) * 14;
+      const ry = (px - 0.5) * 16;
+      tiltWrap.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      glare.style.setProperty('--gx', `${(px * 100).toFixed(1)}%`);
+      glare.style.setProperty('--gy', `${(py * 100).toFixed(1)}%`);
+    });
+
+    tiltWrap.addEventListener('pointerleave', () => {
+      tiltWrap.style.transform = 'rotateX(0deg) rotateY(0deg)';
+    });
+
+    function spawnConfetti() {
+      const colors = ['#9600fa', '#b81d48', '#ffffff', '#c084fc', '#6b7280'];
+      for (let i = 0; i < 42; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.background = colors[i % colors.length];
+        piece.style.animationDuration = `${1.4 + Math.random() * 1.4}s`;
+        piece.style.animationDelay = `${Math.random() * 0.25}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 3100);
+      }
+    }
+
+    activateBtn.addEventListener('click', () => {
+      if (isActivated) return;
+      isActivated = true;
+      tiltWrap.classList.remove('glitch');
+      void tiltWrap.offsetWidth;
+      tiltWrap.classList.add('glitch');
+
+      statusFront.textContent = 'АКТИВИРОВАН ✓';
+      statusBack.textContent = 'АКТИВИРОВАН ✓';
+      statusFront.classList.add('active');
+      statusBack.classList.add('active');
+
+      activateBtn.textContent = 'УЖЕ АКТИВИРОВАН ✓';
+      activateBtn.disabled = true;
+      spawnConfetti();
+    });
+
+    // Web Audio API lo-fi / grunge loop fallback (works inside Google Sites embed)
+    const playBtn = document.getElementById('playBtn');
+    const eq = document.getElementById('eq');
+    const seekBar = document.getElementById('seekBar');
+    const curTime = document.getElementById('curTime');
+    const durTime = document.getElementById('durTime');
+
+    let audioCtx = null;
+    let isPlaying = false;
+    let loopTimer = null;
+    let uiTimer = null;
+    let step = 0;
+    let elapsed = 0;
+    const totalLoop = 30;
+
+    function fmt(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function playKick(time) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(125, time);
+      osc.frequency.exponentialRampToValueAtTime(42, time + 0.14);
+      gain.gain.setValueAtTime(0.45, time);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.18);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(time);
+      osc.stop(time + 0.19);
+    }
+
+    function playSnare(time) {
+      const bufferSize = audioCtx.sampleRate * 0.11;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.value = 1200;
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.14, time);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.11);
+      noise.connect(filter).connect(gain).connect(audioCtx.destination);
+      noise.start(time);
+    }
+
+    function playPad(freq, time) {
+      const osc = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, time);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(620, time);
+      gain.gain.setValueAtTime(0.001, time);
+      gain.gain.linearRampToValueAtTime(0.06, time + 0.06);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.85);
+      osc.connect(filter).connect(gain).connect(audioCtx.destination);
+      osc.start(time);
+      osc.stop(time + 0.88);
+    }
+
+    function startBeat() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const chords = [110, 98, 87.31, 98];
+      loopTimer = setInterval(() => {
+        const now = audioCtx.currentTime;
+        const barStep = step % 8;
+        if (barStep === 0 || barStep === 5) playKick(now);
+        if (barStep === 2 || barStep === 6) playSnare(now);
+        if (barStep === 0) playPad(chords[Math.floor(step / 8) % chords.length], now);
+        step++;
+      }, 240);
+
+      uiTimer = setInterval(() => {
+        elapsed = (elapsed + 0.25) % totalLoop;
+        seekBar.value = (elapsed / totalLoop) * 100;
+        curTime.textContent = fmt(elapsed);
+      }, 250);
+    }
+
+    function stopBeat() {
+      clearInterval(loopTimer);
+      clearInterval(uiTimer);
+    }
+
+    playBtn.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      playBtn.textContent = isPlaying ? '❚❚' : '▶';
+      eq.classList.toggle('playing', isPlaying);
+      if (isPlaying) startBeat();
+      else stopBeat();
+    });
+
+    seekBar.addEventListener('input', () => {
+      elapsed = (Number(seekBar.value) / 100) * totalLoop;
+      curTime.textContent = fmt(elapsed);
+    });
+
+    durTime.textContent = fmt(totalLoop);
+  </script>
+</body>
+</html>
